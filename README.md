@@ -73,8 +73,8 @@ See [docs/feature-list.md](docs/feature-list.md) for the full feature catalog (F
 - [OSCAR feasibility (Carlos review)](docs/oscar-hosting-feasibility.md)
 - [Data management dev guide](docs/runbooks/data-management-dev-guide.md)
 - [Corpus operator guide](docs/runbooks/corpus-operator-guide.md)
-- [Feature list](docs/feature-list.md) — F1–F88
-- [Security: method and inventory](docs/security/README.md) — F-HUMAN (F87), F-FLOOD (F88), static analysis
+- [Feature list](docs/feature-list.md): F1–F88
+- [Security: method and inventory](docs/security/README.md): F-HUMAN (F87), F-FLOOD (F88), static analysis
 - [API contract](docs/api-contract.md)
 - [Config spec](docs/config-spec.md)
 - [ADR index](docs/adr/README.md)
