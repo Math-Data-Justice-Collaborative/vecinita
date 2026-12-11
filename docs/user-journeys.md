@@ -98,6 +98,7 @@ Product-facing journeys describe what a **caller** does — not internal module 
 | UJ-097 | Ask primary vs Clear history secondary | Community member | ChatRAG composer `.form-actions` | F1 / F11 polish EV-ux-backlog | local |
 | UJ-098 | Job status badges by semantic color | Operator | Admin Jobs list + detail | F32 polish EV-ux-backlog | local |
 | UJ-099 | See Beta label + open feedback issue | Admin operator | DM Fine-tune + Evaluation playground | F86 EV-beta-feature-labeling | local |
+| UJ-100 | Prove I am human, then ask a question | Community member | ChatRAG UI → `GET /api/v1/human/config`, `POST /api/v1/human/verify` → `POST /api/v1/ask` + `/ask/stream` | F-HUMAN (security) | local |
 
 ## Visual journey maps
 
@@ -2621,3 +2622,33 @@ GitHub feedback issue without leaving the admin chrome unclear.
 
 **Refs**: [Corpus: feature-list.md §F86] [Corpus: journeys] EV-beta-feature-labeling
 
+### UJ-100: Prove I am human, then ask a question (F-HUMAN)
+
+**Actor**: Community member
+
+**Goal**: Pass a short "are you human?" check once, then ask questions as usual, while
+automated callers without a pass are turned away.
+
+**Steps**:
+
+1. Open the chat with the check switched on (`VECINITA_HUMAN_VERIFICATION_ENABLED=true`).
+   The app reads `GET /api/v1/human/config` and sees the check is on.
+2. Ask a question without a pass: `/api/v1/ask` and `/api/v1/ask/stream` both answer
+   `403 human_verification_required`.
+3. Complete the Cloudflare Turnstile widget. The app sends its token to
+   `POST /api/v1/human/verify`, which checks it with Cloudflare and returns a short-lived
+   pass.
+4. Ask again with the pass in the `X-Human-Pass` header (never in a URL). Both routes answer.
+5. If Cloudflare says "not human", no pass is issued and asking stays closed. A pass whose
+   payload was altered is refused.
+
+**Acceptance**: Pass is header-only and expires (default 1 h); the check fails closed (503 when
+enabled without a secret; no pass if Cloudflare is unreachable); off by default.
+
+**Automated tests**: `tests/e2e/test_uj100_human_verification.py` (TC-347, TC-348, TC-349);
+unit `tests/unit/chat_rag/test_human_verification.py`; Vitest
+`apps/chat-rag-frontend/src/test/test_f_human_check.test.tsx`.
+
+**E2E tier**: local (Cloudflare call mocked; Postgres-backed corpus).
+
+**Refs**: `docs/security/F-HUMAN-README.md`; PR #394

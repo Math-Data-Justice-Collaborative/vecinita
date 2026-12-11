@@ -59,6 +59,7 @@ Covers Vecinita ChatRAG (bilingual Q&A, streaming, stateless), Data Management (
 | UJ-097 Ask vs Clear hierarchy | Vitest `ChatPanel` | TC-329 |
 | UJ-098 Job status badge colors | Vitest JobsPage / JobDetailPage | TC-330 |
 | UJ-099 Beta label + feedback link | Vitest BetaBadge / Finetune / Playground | TC-338, TC-339 |
+| UJ-100 Human check then ask | `tests/e2e/test_uj100_human_verification.py` | TC-347, TC-348, TC-349 |
 | README + GH About Beta copy | docs / ops checklist | TC-340 |
 | UJ-035 Sign-out hierarchy | Vitest logout + AdminLayout | TC-097, TC-331 |
 | OpenAPI AskRequest body | unit / OpenAPI export | TC-332 |
@@ -2341,3 +2342,23 @@ Measured by `scripts/test/print_unit_coverage_summary.py` after `make test-unit-
 - **Expected**: Outcome skip/quarantine recorded; no unbounded re-enqueue in same tick.
 - **Refs**: AC-FR9
 
+### TC-347: Verify then ask and stream (UJ-100, F-HUMAN)
+
+- **Objective**: With the human check on, a visitor is refused without a pass and answered with one.
+- **Input**: Check enabled; ask on `/api/v1/ask` and `/api/v1/ask/stream` without a pass, then `POST /api/v1/human/verify` (Cloudflare mocked: success), then ask again with `X-Human-Pass`.
+- **Expected**: `403 human_verification_required` on both routes before the pass; `200` with an answer on `/ask`; `200` with an SSE stream ending in `done` on `/ask/stream` after.
+- **Refs**: UJ-100
+
+### TC-348: Cloudflare rejection issues no pass (UJ-100, F-HUMAN)
+
+- **Objective**: A failed Turnstile check never yields a pass.
+- **Input**: `POST /api/v1/human/verify` with Cloudflare mocked to fail.
+- **Expected**: `403`; no `human_pass` in the body; `/api/v1/ask` still answers `403`.
+- **Refs**: UJ-100
+
+### TC-349: Altered pass is refused (UJ-100, F-HUMAN)
+
+- **Objective**: A tampered pass is not accepted.
+- **Input**: A real pass with its payload altered, sent in `X-Human-Pass` to both ask routes.
+- **Expected**: `403` on `/api/v1/ask` and `/api/v1/ask/stream`.
+- **Refs**: UJ-100
